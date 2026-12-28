@@ -1,5 +1,11 @@
 # steerkit
 
+## 0.4.1
+
+### Patch Changes
+
+- cb8616b: The LICENSE file is the plain MIT license: it no longer carries a note about 3D models and sounds that steerkit never had.
+
 ## 0.4.0
 
 ### Minor Changes
