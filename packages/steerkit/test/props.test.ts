@@ -73,8 +73,9 @@ const anyAgent = agentOf(vec3);
 const allFinite = (v: Vec3) =>
 	Number.isFinite(v.x) && Number.isFinite(v.y) && Number.isFinite(v.z);
 
-// Every behavior, as a function of random inputs
-const behaviors = (
+// Every behavior that steers toward a desired velocity, as a function of
+// random inputs: all of them but cohesion, a pull
+const steering = (
 	agent: Agent,
 	target: Vec3,
 	other: Vec3,
@@ -99,7 +100,6 @@ const behaviors = (
 		),
 		separation(agent, crowd, { radius: distance }, { x: 0, y: 0, z: 0 }),
 		separation(agent, crowd, seen, { x: 0, y: 0, z: 0 }),
-		cohesion(agent, crowd, seen, { x: 0, y: 0, z: 0 }),
 		alignment(agent, crowd, seen, { x: 0, y: 0, z: 0 }),
 		offsetPursuit(
 			agent,
@@ -180,6 +180,26 @@ const behaviors = (
 	];
 };
 
+// Every behavior
+const behaviors = (
+	agent: Agent,
+	target: Vec3,
+	other: Vec3,
+	distance: number,
+): Vec3[] => [
+	...steering(agent, target, other, distance),
+	cohesion(
+		agent,
+		[
+			agent,
+			{ position: target, velocity: other },
+			{ position: other, velocity: target },
+		],
+		{ radius: distance, fieldOfView: Math.abs(distance) },
+		{ x: 0, y: 0, z: 0 },
+	),
+];
+
 describe("every behavior", () => {
 	it("stays finite", () => {
 		fc.assert(
@@ -213,7 +233,7 @@ describe("every behavior", () => {
 				sceneVec3,
 				sceneDistance,
 				(agent, t, o, d) =>
-					behaviors(agent, t, o, d).every((force) => {
+					steering(agent, t, o, d).every((force) => {
 						const v = agent.velocity;
 						const desired = Math.hypot(
 							force.x + v.x,
@@ -223,6 +243,38 @@ describe("every behavior", () => {
 						const bound = Math.max(agent.maxSpeed, length(v));
 						return desired <= bound * (1 + 1e-9) + 1e-9;
 					}),
+			),
+		);
+	});
+
+	// Cohesion adds to the velocity instead of replacing it, so its bound is on
+	// the force. The neighbors are placed around the agent, or few would be in
+	// sight
+	it("never pulls harder than maxSpeed with cohesion", () => {
+		const offset = fc.record({
+			x: fc.double({ min: -5, max: 5, noNaN: true }),
+			y: fc.double({ min: -5, max: 5, noNaN: true }),
+			z: fc.double({ min: -5, max: 5, noNaN: true }),
+		});
+		fc.assert(
+			fc.property(
+				agentOf(sceneVec3),
+				fc.array(offset, { minLength: 1, maxLength: 5 }),
+				positive(10),
+				(agent, offsets, radius) => {
+					const p = agent.position;
+					const crowd = offsets.map((o) => ({
+						position: { x: p.x + o.x, y: p.y + o.y, z: p.z + o.z },
+						velocity: { x: 0, y: 0, z: 0 },
+					}));
+					const force = cohesion(
+						agent,
+						crowd,
+						{ radius },
+						{ x: 0, y: 0, z: 0 },
+					);
+					return length(force) <= agent.maxSpeed * (1 + 1e-9) + 1e-9;
+				},
 			),
 		);
 	});
