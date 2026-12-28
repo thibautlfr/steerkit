@@ -29,7 +29,7 @@ export const pages: Page[] = [
 		title: "Seek",
 		group: "Basics",
 		summary:
-			"Full speed toward a target. The steering force (orange) is the velocity the agent wants (green: straight at the target, at maxSpeed) minus the velocity it has (blue): Reynolds' whole model in one subtraction. With nothing to slow it down, seek overshoots and circles back; that's what arrive is for.",
+			"Full speed toward a target. The steering force (orange) is the velocity the agent wants (dashed: straight at the target, at maxSpeed) minus the velocity it has (solid): Reynolds' whole model in one subtraction. With nothing to slow it down, seek overshoots and circles back; that's what arrive is for.",
 		description:
 			"Interactive demo of seek, Craig Reynolds' steering behavior: full speed toward a target. Forces drawn, live parameters, and the steerkit code.",
 		goal: "make a character head straight for a target (seek): a homing projectile, an enemy rushing the player",
@@ -219,7 +219,7 @@ export const pages: Page[] = [
 		title: "Speed limit",
 		group: "Combining",
 		summary:
-			"Every few seconds, a boost raises maxSpeed, then it drops back. Reynolds' limit (top lane, in blue on the chart) cuts the extra speed in a single frame: the agent stops dead. With overspeedDamping (bottom lane, in orange), the extra speed fades out over that many seconds instead, the same at any framerate.",
+			"Every few seconds, a boost raises maxSpeed, then it drops back. Reynolds' limit (top lane, in ivory on the chart) cuts the extra speed in a single frame: the agent stops dead. With overspeedDamping (bottom lane, in orange), the extra speed fades out over that many seconds instead, the same at any framerate.",
 		description:
 			"Soft speed limit in steerkit: when maxSpeed drops after a boost, fade the extra speed out instead of cutting it in one frame. Chart and code.",
 		goal: "move characters with steerkit and make the end of a speed boost fade out smoothly (step with overspeedDamping)",
